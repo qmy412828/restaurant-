@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOURISH · 甄选餐厅</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans+SC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-hover: rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border-light: rgba(255, 255, 255, 0.08);
+  --gold: #d4a853;
+  --gold-soft: #c9a04a;
+  --gold-glow: rgba(212, 168, 83, 0.3);
+  --text-primary: #f5f0e8;
+  --text-secondary: rgba(245, 240, 232, 0.65);
+  --text-dim: rgba(245, 240, 232, 0.4);
+  --danger: #e85d4a;
+  --success: #5ae87a;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* ─── Background ─── */
+.bg-scene {
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(212,168,83,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(180,120,60,0.06) 0%, transparent 40%),
+    radial-gradient(ellipse at 60% 80%, rgba(100,60,30,0.05) 0%, transparent 40%),
+    linear-gradient(160deg, #1a1510 0%, #2a2018 30%, #1e1812 60%, #151210 100%);
+}
+
+.bg-scene::before {
+  content: ''; position: absolute; inset: 0;
+  background: url('data:image/svg+xml,<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.03"/></svg>');
+  background-size: 200px; opacity: 0.5;
+}
+
+.bg-orbs {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+}
+
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0;
+  animation: orbFloat 20s ease-in-out infinite, orbFadeIn 2s ease forwards;
+}
+
+.orb-1 {
+  width: 500px; height: 500px; top: -10%; left: -5%;
+  background: radial-gradient(circle, rgba(212,168,83,0.12), transparent 70%);
+  animation-delay: 0s;
+}
+
+.orb-2 {
+  width: 400px; height: 400px; bottom: -5%; right: -5%;
+  background: radial-gradient(circle, rgba(180,120,60,0.1), transparent 70%);
+  animation-delay: -7s;
+}
+
+.orb-3 {
+  width: 300px; height: 300px; top: 40%; left: 50%;
+  background: radial-gradient(circle, rgba(160,100,50,0.06), transparent 70%);
+  animation-delay: -14s;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -40px) scale(1.05); }
+  66% { transform: translate(-20px, 30px) scale(0.95); }
+}
+
+@keyframes orbFadeIn { to { opacity: 1; } }
+
+/* ─── Glass Utility ─── */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+}
+
+.glass-solid {
+  background: rgba(30, 24, 18, 0.6);
+  backdrop-filter: blur(32px) saturate(1.3);
+  -webkit-backdrop-filter: blur(32px) saturate(1.3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border-light);
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Header ─── */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 clamp(20px, 4vw, 48px);
+  transition: var(--transition);
+}
+
+.header-inner {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 72px;
+}
+
+.header-scrolled {
+  background: rgba(26, 21, 16, 0.7);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 300; letter-spacing: 6px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.logo span { font-weight: 500; }
+
+.header-right { display: flex; align-items: center; gap: 20px; }
+
+.location-tag {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--text-secondary);
+  padding: 6px 14px; border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  cursor: pointer; transition: var(--transition);
+}
+
+.location-tag:hover { background: rgba(255,255,255,0.08); }
+
+.weather-tag {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text-secondary);
+  padding: 6px 14px; border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  transition: var(--transition); cursor: default;
+  white-space: nowrap;
+}
+
+.weather-tag:hover { background: rgba(255,255,255,0.08); }
+
+.weather-icon { font-size: 18px; line-height: 1; }
+
+.weather-temp {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 500; color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+
+.weather-desc {
+  font-size: 12px; color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+.weather-divider {
+  width: 1px; height: 18px;
+  background: rgba(255,255,255,0.1);
+}
+
+.location-tag svg { width: 14px; height: 14px; color: var(--gold); }
+
+.cart-btn {
+  position: relative; width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; cursor: pointer;
+  transition: var(--transition); color: var(--text-primary);
+}
+
+.cart-btn:hover { background: rgba(255,255,255,0.1); transform: translateY(-1px); }
+
+.cart-btn svg { width: 20px; height: 20px; }
+
+.cart-badge {
+  position: absolute; top: -4px; right: -4px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: var(--gold); color: #1a1510;
+  font-size: 11px; font-weight: 700;
+  border-radius: 9px; display: flex; align-items: center; justify-content: center;
+  transform: scale(0); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cart-badge.show { transform: scale(1); }
+
+/* ─── Hero ─── */
+.hero {
+  min-height: 55vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  padding: 120px 20px 60px; position: relative;
+}
+
+.hero-tagline {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 13px; font-weight: 400; letter-spacing: 4px;
+  color: var(--gold); text-transform: uppercase;
+  margin-bottom: 20px; opacity: 0;
+  animation: fadeUp 0.8s 0.2s ease forwards;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(42px, 7vw, 80px); font-weight: 300;
+  line-height: 1.15; letter-spacing: 2px;
+  margin-bottom: 20px; opacity: 0;
+  animation: fadeUp 0.8s 0.4s ease forwards;
+}
+
+.hero-title em {
+  font-style: italic; color: var(--gold);
+  font-weight: 400;
+}
+
+.hero-sub {
+  font-size: 16px; color: var(--text-secondary);
+  max-width: 480px; line-height: 1.8;
+  opacity: 0; animation: fadeUp 0.8s 0.6s ease forwards;
+}
+
+.hero-divider {
+  width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 30px auto; opacity: 0;
+  animation: fadeUp 0.8s 0.5s ease forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Category Nav ─── */
+.category-nav {
+  position: sticky; top: 72px; z-index: 50;
+  padding: 16px clamp(20px, 4vw, 48px);
+  background: rgba(26, 21, 16, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: var(--transition);
+}
+
+.category-scroll {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; gap: 8px; overflow-x: auto;
+  scrollbar-width: none; -ms-overflow-style: none;
+  padding: 4px 0;
+}
+
+.category-scroll::-webkit-scrollbar { display: none; }
+
+.cat-btn {
+  flex-shrink: 0; padding: 8px 20px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 13px; font-weight: 400; letter-spacing: 1px;
+  color: var(--text-secondary);
+  background: transparent; border: 1px solid transparent;
+  border-radius: 24px; cursor: pointer;
+  transition: var(--transition); white-space: nowrap;
+}
+
+.cat-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.06);
+}
+
+.cat-btn.active {
+  color: var(--gold);
+  background: rgba(212,168,83,0.1);
+  border-color: rgba(212,168,83,0.2);
+}
+
+/* ─── Main Content ─── */
+main {
+  max-width: 1400px; margin: 0 auto;
+  padding: 40px clamp(20px, 4vw, 48px) 120px;
+}
+
+.menu-section { margin-bottom: 60px; }
+
+.section-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 28px; padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.section-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(212,168,83,0.1); font-size: 20px;
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 500; letter-spacing: 2px;
+}
+
+.section-count {
+  font-size: 12px; color: var(--text-dim);
+  margin-left: auto; letter-spacing: 1px;
+}
+
+/* ─── Menu Grid ─── */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.menu-card {
+  position: relative;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: var(--transition);
+  cursor: default;
+  overflow: hidden;
+}
+
+.menu-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at top right, rgba(212,168,83,0.03), transparent 60%);
+  opacity: 0; transition: var(--transition);
+  pointer-events: none;
+}
+
+.menu-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(255,255,255,0.12);
+  transform: translateY(-2px);
+}
+
+.menu-card:hover::before { opacity: 1; }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+
+.dish-emoji { font-size: 28px; line-height: 1; }
+
+.dish-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 500; color: var(--gold);
+}
+
+.dish-price small { font-size: 14px; font-weight: 300; margin-right: 2px; }
+
+.dish-name {
+  font-size: 16px; font-weight: 500; margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.dish-desc {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.dish-tags {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
+}
+
+.dish-tag {
+  font-size: 11px; padding: 3px 10px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px; color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+.dish-tag.spicy { color: #e85d4a; border-color: rgba(232,93,74,0.2); background: rgba(232,93,74,0.08); }
+.dish-tag.recommend { color: var(--gold); border-color: rgba(212,168,83,0.2); background: rgba(212,168,83,0.08); }
+.dish-tag.vegan { color: #5ae87a; border-color: rgba(90,232,122,0.2); background: rgba(90,232,122,0.08); }
+
+.card-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.quantity-ctrl {
+  display: flex; align-items: center; gap: 0;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; overflow: hidden;
+}
+
+.qty-btn {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; color: var(--text-secondary);
+  cursor: pointer; font-size: 16px; transition: var(--transition);
+}
+
+.qty-btn:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+
+.qty-num {
+  width: 32px; text-align: center;
+  font-size: 14px; font-weight: 500; color: var(--text-primary);
+}
+
+.add-btn {
+  padding: 8px 20px; font-size: 13px; font-weight: 500;
+  letter-spacing: 1px;
+  background: rgba(212,168,83,0.15);
+  border: 1px solid rgba(212,168,83,0.3);
+  border-radius: 10px; color: var(--gold);
+  cursor: pointer; transition: var(--transition);
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.add-btn:hover {
+  background: rgba(212,168,83,0.25);
+  transform: translateY(-1px);
+}
+
+.add-btn:active { transform: translateY(0) scale(0.97); }
+
+.add-btn.added {
+  background: rgba(212,168,83,0.3);
+  color: #fff;
+}
+
+/* ─── Cart Drawer ─── */
+.cart-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  opacity: 0; visibility: hidden;
+  transition: var(--transition);
+}
+
+.cart-overlay.open { opacity: 1; visibility: visible; }
+
+.cart-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 201;
+  width: min(420px, 90vw);
+  background: rgba(30, 24, 18, 0.85);
+  backdrop-filter: blur(40px) saturate(1.3);
+  -webkit-backdrop-filter: blur(40px) saturate(1.3);
+  border-left: 1px solid rgba(255,255,255,0.08);
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex; flex-direction: column;
+}
+
+.cart-drawer.open { transform: translateX(0); }
+
+.cart-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.cart-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 500; letter-spacing: 2px;
+}
+
+.close-cart {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-secondary); cursor: pointer; transition: var(--transition);
+  font-size: 18px;
+}
+
+.close-cart:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+
+.cart-items { flex: 1; overflow-y: auto; padding: 16px 24px; }
+
+.cart-empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; gap: 12px;
+  color: var(--text-dim); font-size: 14px;
+}
+
+.cart-empty-icon { font-size: 40px; opacity: 0.3; }
+
+.cart-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.cart-item-emoji { font-size: 24px; flex-shrink: 0; }
+
+.cart-item-info { flex: 1; min-width: 0; }
+
+.cart-item-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+
+.cart-item-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; color: var(--gold);
+}
+
+.cart-item-qty {
+  display: flex; align-items: center; gap: 0;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px; overflow: hidden;
+}
+
+.cart-item-qty button {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; color: var(--text-secondary);
+  cursor: pointer; font-size: 14px; transition: var(--transition);
+}
+
+.cart-item-qty button:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+
+.cart-item-qty span {
+  width: 28px; text-align: center; font-size: 13px; font-weight: 500;
+}
+
+.cart-item-remove {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none;
+  color: var(--text-dim); cursor: pointer;
+  transition: var(--transition); font-size: 14px;
+}
+
+.cart-item-remove:hover { background: rgba(232,93,74,0.15); color: var(--danger); }
+
+.cart-footer {
+  padding: 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.2);
+}
+
+.cart-summary { margin-bottom: 20px; }
+
+.cart-row {
+  display: flex; justify-content: space-between;
+  font-size: 14px; color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.cart-row.total {
+  font-size: 18px; font-weight: 500; color: var(--text-primary);
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.cart-row.total .cart-total-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; color: var(--gold);
+}
+
+.checkout-btn {
+  width: 100%; padding: 14px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 15px; font-weight: 500; letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+  color: #1a1510; border: none; border-radius: 12px;
+  cursor: pointer; transition: var(--transition);
+}
+
+.checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(212,168,83,0.3); }
+.checkout-btn:active { transform: translateY(0); }
+.checkout-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ─── Floating Cart (Mobile) ─── */
+.floating-cart {
+  display: none;
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 100; padding: 14px 28px;
+  background: rgba(30,24,18,0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(212,168,83,0.3);
+  border-radius: 16px; cursor: pointer;
+  transition: var(--transition);
+  align-items: center; gap: 12px;
+}
+
+.floating-cart:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+
+.floating-cart.show { display: flex; }
+
+.fc-count {
+  font-size: 14px; font-weight: 500;
+}
+
+.fc-total {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; color: var(--gold); font-weight: 500;
+}
+
+.fc-label {
+  font-size: 13px; color: var(--text-secondary);
+  letter-spacing: 1px;
+}
+
+/* ─── Toast ─── */
+.toast-container {
+  position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+  z-index: 300; display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+
+.toast {
+  padding: 10px 24px;
+  background: rgba(30,24,18,0.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(212,168,83,0.2);
+  border-radius: 12px;
+  font-size: 13px; color: var(--text-primary);
+  animation: toastIn 0.3s ease, toastOut 0.3s 1.7s ease forwards;
+  white-space: nowrap;
+}
+
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-10px) scale(0.95); } }
+
+/* ─── Location Modal ─── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; visibility: hidden;
+  transition: var(--transition);
+}
+
+.modal-overlay.open { opacity: 1; visibility: visible; }
+
+.modal {
+  width: min(440px, 100%);
+  background: rgba(30,24,18,0.9);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px; padding: 36px;
+  transform: scale(0.95) translateY(10px);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+.modal-icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  background: rgba(212,168,83,0.1); border: 1px solid rgba(212,168,83,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; margin-bottom: 20px;
+}
+
+.modal h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 500; letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.modal p {
+  font-size: 14px; color: var(--text-secondary);
+  line-height: 1.7; margin-bottom: 24px;
+}
+
+.modal-actions { display: flex; gap: 12px; }
+
+.modal-btn {
+  flex: 1; padding: 12px; border-radius: 12px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 14px; font-weight: 500; letter-spacing: 1px;
+  cursor: pointer; transition: var(--transition);
+}
+
+.modal-btn-primary {
+  background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+  color: #1a1510; border: none;
+}
+
+.modal-btn-primary:hover { box-shadow: 0 4px 20px rgba(212,168,83,0.3); }
+
+.modal-btn-secondary {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-secondary);
+}
+
+.modal-btn-secondary:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+  .menu-grid { grid-template-columns: 1fr; }
+  .header-inner { height: 60px; }
+  .logo { font-size: 22px; letter-spacing: 4px; }
+  .hero { min-height: 45vh; padding-top: 100px; }
+  .category-nav { top: 60px; }
+  .cart-btn { display: none; }
+  .weather-tag { padding: 5px 10px; gap: 6px; }
+  .weather-icon { font-size: 15px; }
+  .weather-temp { font-size: 15px; }
+  .weather-desc { display: none; }
+  .weather-divider { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-scene"></div>
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- Header -->
+<header id="header">
+  <div class="header-inner">
+    <div class="logo"><span>NO</span>URISH</div>
+    <div class="header-right">
+      <div class="location-tag" id="locationTag" onclick="requestLocation()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="locationText">获取位置中...</span>
+      </div>
+      <div class="weather-tag" id="weatherTag" style="display:none;">
+        <span class="weather-icon" id="weatherIcon">--</span>
+        <span class="weather-temp" id="weatherTemp">--°</span>
+        <div class="weather-divider"></div>
+        <span class="weather-desc" id="weatherDesc">加载中</span>
+      </div>
+      <div class="cart-btn" onclick="toggleCart()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <div class="cart-badge" id="cartBadge">0</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-tagline">EST. 2024 · FINE DINING</div>
+  <h1 class="hero-title">味觉的 <em>艺术</em></h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">甄选时令食材，匠心烹制每一道佳肴。在这里，每一口都是一场感官的旅行。</p>
+</section>
+
+<!-- Category Nav -->
+<nav class="category-nav">
+  <div class="category-scroll" id="categoryScroll"></div>
+</nav>
+
+<!-- Menu -->
+<main id="menuContainer"></main>
+
+<!-- Cart Overlay -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+<!-- Cart Drawer -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <div class="cart-title">购物车</div>
+    <button class="close-cart" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <div class="cart-empty-icon">🍽</div>
+      <div>购物车空空如也</div>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-summary">
+      <div class="cart-row">
+        <span>小计</span>
+        <span id="subtotal">¥0</span>
+      </div>
+      <div class="cart-row">
+        <span>服务费 (10%)</span>
+        <span id="serviceFee">¥0</span>
+      </div>
+      <div class="cart-row total">
+        <span>合计</span>
+        <span class="cart-total-price" id="totalPrice">¥0</span>
+      </div>
+    </div>
+    <button class="checkout-btn" id="checkoutBtn" onclick="checkout()">确认下单</button>
+  </div>
+</div>
+
+<!-- Floating Cart (Mobile) -->
+<div class="floating-cart" id="floatingCart" onclick="toggleCart()">
+  <span class="fc-count" id="fcCount">0 件</span>
+  <span class="fc-total" id="fcTotal">¥0</span>
+  <span class="fc-label">查看购物车</span>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Location Modal -->
+<div class="modal-overlay" id="locationModal">
+  <div class="modal">
+    <div class="modal-icon">📍</div>
+    <h3>开启位置服务</h3>
+    <p>我们需要获取您的位置信息，以便为您提供附近的门店推荐和配送服务。</p>
+    <div class="modal-actions">
+      <button class="modal-btn modal-btn-secondary" onclick="closeLocationModal()">稍后再说</button>
+      <button class="modal-btn modal-btn-primary" onclick="getLocation()">允许获取位置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Menu Data ───
+const menuData = [
+  {
+    category: "chef-special",
+    icon: "👨‍🍳",
+    name: "主厨推荐",
+    items: [
+      { id: 1, name: "松露和牛寿喜烧", desc: "澳洲M9和牛薄切，配黑松露酱汁，温泉蛋，时令蔬菜", price: 388, emoji: "🥩", tags: ["招牌"] },
+      { id: 2, name: "香煎法国鹅肝", desc: "法式传统煎制，配无花果酱，蜜饯核桃，布里欧修面包", price: 268, emoji: "🍳", tags: ["招牌"] },
+      { id: 3, name: "龙虾意面", desc: "波士顿活龙虾，手工宽面，番茄奶油酱，帕尔马干酪", price: 328, emoji: "🦞", tags: ["招牌"] },
+      { id: 4, name: "黑鳕鱼味噌烧", desc: "阿拉斯加黑鳕鱼，白味噌腌制48小时，炭火慢烤", price: 298, emoji: "🐟", tags: ["招牌"] },
+    ]
+  },
+  {
+    category: "appetizer",
+    icon: "🥗",
+    name: "开胃前菜",
+    items: [
+      { id: 10, name: "凯撒沙拉", desc: "罗马生菜，烟熏培根碎，帕尔马干酪薄片，自制凯撒酱", price: 68, emoji: "🥬", tags: [] },
+      { id: 11, name: "意式番茄布鲁斯凯塔", desc: "酸种面包，圣女果，新鲜罗勒，陈年巴萨米克醋", price: 58, emoji: "🍅", tags: ["素食"] },
+      { id: 12, name: "泰式牛肉沙拉", desc: "低温慢煮牛腱肉，薄荷叶，辣椒，青柠鱼露汁", price: 88, emoji: "🌶️", tags: ["辣"] },
+      { id: 13, name: "烟熏三文鱼塔塔", desc: "挪威三文鱼，牛油果，腌制红洋葱，刺山柑", price: 98, emoji: "🍣", tags: [] },
+      { id: 14, name: "蘑菇浓汤", desc: "混合野菌，松露油，奶油泡沫，烤面包丁", price: 52, emoji: "🍄", tags: ["素食"] },
+      { id: 15, name: "蒜香黄油虾", desc: "大西洋白虾，蒜香黄油，白葡萄酒，欧芹", price: 88, emoji: "🦐", tags: [] },
+      { id: 16, name: "越南鲜虾春卷", desc: "米纸包裹，鲜虾，生菜，薄荷，花生酱", price: 52, emoji: "🌯", tags: [] },
+    ]
+  },
+  {
+    category: "main-meat",
+    icon: "🍖",
+    name: "肉类主菜",
+    items: [
+      { id: 20, name: "战斧牛排 1.2kg", desc: "谷饲安格斯战斧，炭火慢烤至完美熟度，配黑胡椒酱", price: 588, emoji: "🥩", tags: ["招牌"] },
+      { id: 21, name: "法式羊排", desc: "新西兰法式羊排，迷迭香腌制，薄荷酱，烤蒜", price: 268, emoji: "🍖", tags: [] },
+      { id: 22, name: "黑椒牛柳粒", desc: "菲力牛柳切粒，黑椒汁，彩椒，洋葱", price: 198, emoji: "🥩", tags: ["辣"] },
+      { id: 23, name: "慢烤猪肋排", desc: "12小时低温慢烤，烟熏BBQ酱，蜂蜜芥末", price: 188, emoji: "🍖", tags: [] },
+      { id: 24, name: "香煎鸭胸", desc: "法式鸭胸肉，樱桃酱，烤南瓜，菠菜", price: 218, emoji: "🦆", tags: [] },
+      { id: 25, name: "台式卤肉饭", desc: "五花肉慢卤，油葱酥，温泉蛋，酸菜", price: 68, emoji: "🍚", tags: [] },
+    ]
+  },
+  {
+    category: "seafood",
+    icon: "🦐",
+    name: "海鲜精选",
+    items: [
+      { id: 30, name: "蒜蓉粉丝蒸扇贝", desc: "新鲜扇贝，蒜蓉粉丝，蒸制入味，葱花点缀", price: 128, emoji: "🐚", tags: [] },
+      { id: 31, name: "椒盐皮皮虾", desc: "鲜活皮皮虾，椒盐酥炸，蒜蓉，辣椒", price: 158, emoji: "🦐", tags: ["辣"] },
+      { id: 32, name: "清蒸鲈鱼", desc: "鲜活鲈鱼，清蒸保留原味，姜丝葱丝，蒸鱼豉油", price: 168, emoji: "🐟", tags: [] },
+      { id: 33, name: "避风塘炒蟹", desc: "花蟹避风塘做法，蒜蓉酥，豆豉，辣椒", price: 228, emoji: "🦀", tags: ["辣"] },
+      { id: 34, name: "海鲜拼盘", desc: "龙虾，生蚝，大虾，扇贝，蟹脚，配柠檬黄油酱", price: 688, emoji: "🦞", tags: ["招牌"] },
+      { id: 35, name: "黄油焗大虾", desc: "阿根廷红虾，黄油蒜蓉焗烤，芝士焗", price: 178, emoji: "🦐", tags: [] },
+    ]
+  },
+  {
+    category: "pasta",
+    icon: "🍝",
+    name: "意面 & 焗饭",
+    items: [
+      { id: 40, name: "经典肉酱意面", desc: "手工意面，博洛尼亚肉酱，帕尔马干酪", price: 78, emoji: "🍝", tags: [] },
+      { id: 41, name: "黑松露奶油意面", desc: "宽面，黑松露，奶油酱，帕尔马干酪", price: 138, emoji: "🍝", tags: ["招牌"] },
+      { id: 42, name: "海鲜墨鱼面", desc: "墨鱼汁面，虾仁，蛤蜊，鱿鱼，白葡萄酒", price: 128, emoji: "🍝", tags: [] },
+      { id: 43, name: "培根蛋奶面", desc: "经典卡邦尼拉，培根，蛋黄，黑胡椒，帕尔马干酪", price: 88, emoji: "🍝", tags: [] },
+      { id: 44, name: "龙虾焗饭", desc: "波士顿龙虾，番红花烩饭，马苏里拉芝士焗", price: 268, emoji: "🦞", tags: ["招牌"] },
+      { id: 45, name: "蘑菇奶油焗饭", desc: "混合菌菇，奶油烩饭，松露油，帕尔马干酪", price: 98, emoji: "🍄", tags: ["素食"] },
+    ]
+  },
+  {
+    category: "pizza",
+    icon: "🍕",
+    name: "手工披萨",
+    items: [
+      { id: 50, name: "玛格丽特披萨", desc: "番茄酱，马苏里拉芝士，新鲜罗勒叶", price: 78, emoji: "🍕", tags: ["素食"] },
+      { id: 51, name: "帕尔马火腿披萨", desc: "帕尔马火腿，芝麻菜，帕尔马干酪，松露蜜", price: 118, emoji: "🍕", tags: [] },
+      { id: 52, name: "四季披萨", desc: "蘑菇，火腿，橄榄，洋蓟，四种风味", price: 98, emoji: "🍕", tags: [] },
+      { id: 53, name: "辣味萨拉米披萨", desc: "辣味萨拉米香肠，辣椒油，马苏里拉芝士", price: 88, emoji: "🍕", tags: ["辣"] },
+      { id: 54, name: "白松露披萨", desc: "白松露酱，混合菌菇，芳提娜芝士，松露蜜", price: 168, emoji: "🍕", tags: ["招牌"] },
+    ]
+  },
+  {
+    category: "asian",
+    icon: "🥢",
+    name: "亚洲风味",
+    items: [
+      { id: 60, name: "日式照烧鸡腿饭", desc: "去骨鸡腿肉，照烧酱汁，温泉蛋，腌姜", price: 68, emoji: "🍗", tags: [] },
+      { id: 61, name: "冬阴功汤", desc: "泰国传统冬阴功，鲜虾，草菇，椰奶，香茅", price: 78, emoji: "🍲", tags: ["辣"] },
+      { id: 62, name: "韩式石锅拌饭", desc: "石锅米饭，牛肉，蔬菜，辣酱，煎蛋", price: 62, emoji: "🍚", tags: ["辣"] },
+      { id: 63, name: "越式牛肉河粉", desc: "牛骨浓汤8小时熬制，牛腱肉，豆芽，九层塔", price: 68, emoji: "🍜", tags: [] },
+      { id: 64, name: "咖喱牛腩饭", desc: "日式咖喱，慢炖牛腩，土豆，胡萝卜，米饭", price: 72, emoji: "🍛", tags: [] },
+      { id: 65, name: "叻沙", desc: "椰浆咖喱汤底，虾，豆腐泡，鱼饼，米粉", price: 72, emoji: "🍜", tags: ["辣"] },
+      { id: 66, name: "泰式芒果糯米饭", desc: "泰国芒果，椰浆糯米，烤椰丝", price: 48, emoji: "🥭", tags: ["素食"] },
+    ]
+  },
+  {
+    category: "dessert",
+    icon: "🍰",
+    name: "甜品",
+    items: [
+      { id: 70, name: "法式焦糖布丁", desc: "经典法式焦糖布蕾，香草籽，焦糖脆片", price: 48, emoji: "🍮", tags: [] },
+      { id: 71, name: "提拉米苏", desc: "马斯卡彭芝士，浓缩咖啡，手指饼干，可可粉", price: 52, emoji: "🍰", tags: [] },
+      { id: 72, name: "熔岩巧克力蛋糕", desc: "法芙娜巧克力，流心内馅，香草冰淇淋", price: 58, emoji: "🍫", tags: ["招牌"] },
+      { id: 73, name: "抹茶千层蛋糕", desc: "宇治抹茶，千层可丽饼皮，奶油馅", price: 52, emoji: "🍵", tags: [] },
+      { id: 74, name: "舒芙蕾松饼", desc: "现烤舒芙蕾松饼，蜂蜜黄油，枫糖浆", price: 48, emoji: "🥞", tags: [] },
+      { id: 75, name: "季节水果拼盘", desc: "精选时令水果，蜂蜜酸奶蘸酱", price: 68, emoji: "🍓", tags: ["素食"] },
+    ]
+  },
+  {
+    category: "drinks",
+    icon: "🍸",
+    name: "饮品",
+    items: [
+      { id: 80, name: "手冲精品咖啡", desc: "单一产地精品咖啡豆，手冲萃取", price: 48, emoji: "☕", tags: [] },
+      { id: 81, name: "伯爵茶拿铁", desc: "伯爵红茶，燕麦奶，蜂蜜，薰衣草", price: 38, emoji: "🍵", tags: [] },
+      { id: 82, name: "鲜榨果汁", desc: "橙汁 / 西瓜汁 / 胡萝卜汁 / 混合果蔬", price: 32, emoji: "🧃", tags: ["素食"] },
+      { id: 83, name: "气泡水", desc: "圣培露 / 巴黎水 / 普娜", price: 28, emoji: "💧", tags: [] },
+      { id: 84, name: "莫吉托", desc: "白朗姆酒，青柠，薄荷，苏打水", price: 58, emoji: "🍹", tags: [] },
+      { id: 85, name: "经典鸡尾酒", desc: "马天尼 / 曼哈顿 / 威士忌酸 / 内格罗尼", price: 68, emoji: "🍸", tags: [] },
+      { id: 86, name: "日本清酒", desc: "獭祭二割三分 / 十四代 / 而今", price: 128, emoji: "🍶", tags: [] },
+      { id: 87, name: "无酒精特调", desc: "接骨木花气泡 / 蜜桃乌龙 / 百香果莫吉托", price: 38, emoji: "🥂", tags: [] },
+    ]
+  }
+];
+
+// ─── State ───
+let cart = {};
+let quantities = {};
+let userLocation = null;
+
+// ─── Init ───
+document.addEventListener('DOMContentLoaded', () => {
+  renderCategories();
+  renderMenu();
+  initScrollHeader();
+  checkLocation();
+});
+
+// ─── Render Categories ───
+function renderCategories() {
+  const container = document.getElementById('categoryScroll');
+  const allBtn = document.createElement('button');
+  allBtn.className = 'cat-btn active';
+  allBtn.textContent = '全部';
+  allBtn.dataset.category = 'all';
+  allBtn.onclick = () => scrollToCategory('all');
+  container.appendChild(allBtn);
+
+  menuData.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.textContent = `${cat.icon} ${cat.name}`;
+    btn.dataset.category = cat.category;
+    btn.onclick = () => scrollToCategory(cat.category);
+    container.appendChild(btn);
+  });
+}
+
+function scrollToCategory(category) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.cat-btn[data-category="${category}"]`).classList.add('active');
+
+  if (category === 'all') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  const section = document.getElementById(`section-${category}`);
+  if (section) {
+    const y = section.getBoundingClientRect().top + window.scrollY - 140;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+}
+
+// ─── Render Menu ───
+function renderMenu() {
+  const container = document.getElementById('menuContainer');
+  container.innerHTML = '';
+
+  menuData.forEach(cat => {
+    const section = document.createElement('section');
+    section.className = 'menu-section';
+    section.id = `section-${cat.category}`;
+
+    section.innerHTML = `
+      <div class="section-header">
+        <div class="section-icon">${cat.icon}</div>
+        <h2 class="section-title">${cat.name}</h2>
+        <span class="section-count">${cat.items.length} 道菜品</span>
+      </div>
+      <div class="menu-grid">
+        ${cat.items.map(item => renderCard(item)).join('')}
+      </div>
+    `;
+
+    container.appendChild(section);
+  });
+}
+
+function renderCard(item) {
+  const qty = quantities[item.id] || 1;
+  const inCart = cart[item.id]?.qty || 0;
+
+  const tagsHtml = item.tags.map(t => {
+    const cls = t === '辣' ? 'spicy' : t === '招牌' ? 'recommend' : t === '素食' ? 'vegan' : '';
+    return `<span class="dish-tag ${cls}">${t}</span>`;
+  }).join('');
+
+  return `
+    <div class="menu-card" id="card-${item.id}">
+      <div class="card-top">
+        <span class="dish-emoji">${item.emoji}</span>
+        <span class="dish-price"><small>¥</small>${item.price}</span>
+      </div>
+      <div class="dish-name">${item.name}</div>
+      <div class="dish-desc">${item.desc}</div>
+      ${tagsHtml ? `<div class="dish-tags">${tagsHtml}</div>` : ''}
+      <div class="card-bottom">
+        <div class="quantity-ctrl">
+          <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+          <span class="qty-num" id="qty-${item.id}">${qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+        </div>
+        <button class="add-btn ${inCart > 0 ? 'added' : ''}" id="addBtn-${item.id}" onclick="addToCart(${item.id}, '${item.name}', ${item.price}, '${item.emoji}')">
+          ${inCart > 0 ? `已选 ${inCart}` : '加入'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function changeQty(id, delta) {
+  quantities[id] = Math.max(1, (quantities[id] || 1) + delta);
+  const el = document.getElementById(`qty-${id}`);
+  if (el) el.textContent = quantities[id];
+}
+
+// ─── Cart Logic ───
+function addToCart(id, name, price, emoji) {
+  const qty = quantities[id] || 1;
+
+  if (cart[id]) {
+    cart[id].qty += qty;
+  } else {
+    cart[id] = { name, price, emoji, qty };
+  }
+
+  quantities[id] = 1;
+  const qtyEl = document.getElementById(`qty-${id}`);
+  if (qtyEl) qtyEl.textContent = 1;
+
+  updateCartUI();
+  showToast(`${emoji} ${name} ×${qty} 已加入购物车`);
+
+  const btn = document.getElementById(`addBtn-${id}`);
+  if (btn) {
+    btn.classList.add('added');
+    btn.textContent = `已选 ${cart[id].qty}`;
+  }
+}
+
+function updateCartItemQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) {
+    delete cart[id];
+  }
+  updateCartUI();
+  renderCartItems();
+}
+
+function removeCartItem(id) {
+  delete cart[id];
+  updateCartUI();
+  renderCartItems();
+}
+
+function updateCartUI() {
+  const totalItems = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+  const totalPrice = Object.values(cart).reduce((s, i) => s + i.price * i.qty, 0);
+
+  // Badge
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = totalItems;
+  badge.classList.toggle('show', totalItems > 0);
+
+  // Floating cart
+  const fc = document.getElementById('floatingCart');
+  document.getElementById('fcCount').textContent = `${totalItems} 件`;
+  document.getElementById('fcTotal').textContent = `¥${totalPrice}`;
+  fc.classList.toggle('show', totalItems > 0);
+
+  // Cart footer
+  document.getElementById('cartFooter').style.display = totalItems > 0 ? 'block' : 'none';
+  document.getElementById('subtotal').textContent = `¥${totalPrice}`;
+  const fee = Math.round(totalPrice * 0.1);
+  document.getElementById('serviceFee').textContent = `¥${fee}`;
+  document.getElementById('totalPrice').textContent = `¥${totalPrice + fee}`;
+
+  // Update add buttons in menu
+  menuData.forEach(cat => {
+    cat.items.forEach(item => {
+      const btn = document.getElementById(`addBtn-${item.id}`);
+      if (btn) {
+        const inCart = cart[item.id]?.qty || 0;
+        btn.classList.toggle('added', inCart > 0);
+        btn.textContent = inCart > 0 ? `已选 ${inCart}` : '加入';
+      }
+    });
+  });
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cartItems');
+  const entries = Object.entries(cart);
+
+  if (entries.length === 0) {
+    container.innerHTML = `
+      <div class="cart-empty">
+        <div class="cart-empty-icon">🍽</div>
+        <div>购物车空空如也</div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = entries.map(([id, item]) => `
+    <div class="cart-item">
+      <span class="cart-item-emoji">${item.emoji}</span>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">¥${item.price * item.qty}</div>
+      </div>
+      <div class="cart-item-qty">
+        <button onclick="updateCartItemQty(${id}, -1)">−</button>
+        <span>${item.qty}</span>
+        <button onclick="updateCartItemQty(${id}, 1)">+</button>
+      </div>
+      <button class="cart-item-remove" onclick="removeCartItem(${id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function toggleCart() {
+  const overlay = document.getElementById('cartOverlay');
+  const drawer = document.getElementById('cartDrawer');
+  const isOpen = drawer.classList.contains('open');
+
+  if (isOpen) {
+    overlay.classList.remove('open');
+    drawer.classList.remove('open');
+    document.body.style.overflow = '';
+  } else {
+    renderCartItems();
+    overlay.classList.add('open');
+    drawer.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function checkout() {
+  const totalItems = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+  if (totalItems === 0) return;
+  showToast(`🎉 下单成功！共 ${totalItems} 道菜品，感谢您的光临`);
+  cart = {};
+  updateCartUI();
+  renderCartItems();
+  toggleCart();
+}
+
+// ─── Toast ───
+function showToast(message) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 2200);
+}
+
+// ─── Weather ───
+const WMO_CODES = {
+  0: ['☀️', '晴朗'], 1: ['🌤', '大部晴朗'], 2: ['⛅', '多云'], 3: ['☁️', '阴天'],
+  45: ['🌫', '雾'], 48: ['🌫', '雾凇'], 51: ['🌦', '小毛毛雨'], 53: ['🌦', '毛毛雨'],
+  55: ['🌧', '大毛毛雨'], 56: ['🌧', '冻毛毛雨'], 57: ['🌧', '冻雨'],
+  61: ['🌧', '小雨'], 63: ['🌧', '中雨'], 65: ['🌧', '大雨'],
+  66: ['🌧', '冻小雨'], 67: ['🌧', '冻大雨'],
+  71: ['🌨', '小雪'], 73: ['🌨', '中雪'], 75: ['❄️', '大雪'], 77: ['❄️', '雪粒'],
+  80: ['🌦', '小阵雨'], 81: ['🌦', '中阵雨'], 82: ['🌧', '大阵雨'],
+  85: ['🌨', '小阵雪'], 86: ['❄️', '大阵雪'],
+  95: ['⛈', '雷暴'], 96: ['⛈', '雷暴伴冰雹'], 99: ['⛈', '强雷暴冰雹'],
+};
+
+function getWeatherInfo(code) {
+  return WMO_CODES[code] || ['🌡', '--'];
+}
+
+async function fetchWeather(lat, lng) {
+  const tag = document.getElementById('weatherTag');
+  const iconEl = document.getElementById('weatherIcon');
+  const tempEl = document.getElementById('weatherTemp');
+  const descEl = document.getElementById('weatherDesc');
+
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&timezone=auto`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    const current = data.current;
+
+    const [icon, desc] = getWeatherInfo(current.weather_code);
+    const temp = Math.round(current.temperature_2m);
+
+    iconEl.textContent = icon;
+    tempEl.textContent = `${temp}°C`;
+    descEl.textContent = `${desc} · 湿度${current.relative_humidity_2m}%`;
+
+    tag.style.display = 'flex';
+
+    // Cache weather data with timestamp
+    localStorage.setItem('nourish_weather', JSON.stringify({
+      temp, icon, desc,
+      humidity: current.relative_humidity_2m,
+      wind: current.wind_speed_10m,
+      code: current.weather_code,
+      time: Date.now()
+    }));
+  } catch (err) {
+    console.warn('Weather fetch error:', err);
+    descEl.textContent = '获取失败';
+    tag.style.display = 'flex';
+  }
+}
+
+// ─── Location ───
+function checkLocation() {
+  const saved = localStorage.getItem('nourish_location');
+  const cachedWeather = localStorage.getItem('nourish_weather');
+
+  if (saved) {
+    userLocation = JSON.parse(saved);
+    document.getElementById('locationText').textContent = userLocation.address || '已定位';
+
+    // Show cached weather immediately, then refresh in background
+    if (cachedWeather) {
+      const w = JSON.parse(cachedWeather);
+      const tag = document.getElementById('weatherTag');
+      document.getElementById('weatherIcon').textContent = w.icon;
+      document.getElementById('weatherTemp').textContent = `${w.temp}°C`;
+      document.getElementById('weatherDesc').textContent = `${w.desc} · 湿度${w.humidity}%`;
+      tag.style.display = 'flex';
+    }
+
+    // Refresh weather if data is older than 30 minutes
+    if (!cachedWeather || (Date.now() - JSON.parse(cachedWeather).time > 1800000)) {
+      fetchWeather(userLocation.lat, userLocation.lng);
+    }
+    return;
+  }
+
+  setTimeout(() => {
+    document.getElementById('locationModal').classList.add('open');
+  }, 1500);
+}
+
+function requestLocation() {
+  if (userLocation) {
+    showToast(`📍 当前位置: ${userLocation.address || '已定位'}`);
+    fetchWeather(userLocation.lat, userLocation.lng);
+    return;
+  }
+  document.getElementById('locationModal').classList.add('open');
+}
+
+function closeLocationModal() {
+  document.getElementById('locationModal').classList.remove('open');
+  document.getElementById('locationText').textContent = '未开启定位';
+}
+
+function getLocation() {
+  closeLocationModal();
+
+  if (!navigator.geolocation) {
+    showToast('您的浏览器不支持地理位置服务');
+    document.getElementById('locationText').textContent = '不支持定位';
+    return;
+  }
+
+  document.getElementById('locationText').textContent = '定位中...';
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      userLocation = { lat: latitude, lng: longitude };
+
+      try {
+        const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1&accept-language=zh-CN`);
+        const data = await resp.json();
+        const addr = data.address;
+        const city = addr.city || addr.town || addr.county || addr.state || '';
+        const district = addr.suburb || addr.neighbourhood || addr.quarter || '';
+        const road = addr.road || addr.pedestrian || '';
+        const address = `${city} ${district} ${road}`.trim() || '已定位';
+
+        userLocation.address = address;
+        localStorage.setItem('nourish_location', JSON.stringify(userLocation));
+        document.getElementById('locationText').textContent = address;
+        showToast(`📍 已定位: ${address}`);
+        fetchWeather(latitude, longitude);
+      } catch {
+        userLocation.address = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+        localStorage.setItem('nourish_location', JSON.stringify(userLocation));
+        document.getElementById('locationText').textContent = userLocation.address;
+        showToast('📍 位置已获取');
+        fetchWeather(latitude, longitude);
+      }
+    },
+    (err) => {
+      console.warn('Geolocation error:', err);
+      document.getElementById('locationText').textContent = '定位失败';
+      showToast('⚠️ 无法获取位置，请检查权限设置');
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+  );
+}
+
+// ─── Scroll Header ───
+function initScrollHeader() {
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        document.getElementById('header').classList.toggle('header-scrolled', window.scrollY > 40);
+
+        // Update active category based on scroll
+        const sections = document.querySelectorAll('.menu-section');
+        let activeCat = 'all';
+        sections.forEach(section => {
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= 180) {
+            activeCat = section.id.replace('section-', '');
+          }
+        });
+
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.category === activeCat);
+        });
+
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+}
+</script>
+</body>
+</html>
